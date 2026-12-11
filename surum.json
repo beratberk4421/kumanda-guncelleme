@@ -1,5 +1,6 @@
 {
- "kod": 29,
+ "kod": 31,
+ "kadranKod": 30,
  "kadranlar": {
   "Kadran-m01.apk": "com.omer.kadran.m01",
   "Kadran-m02.apk": "com.omer.kadran.m02",
