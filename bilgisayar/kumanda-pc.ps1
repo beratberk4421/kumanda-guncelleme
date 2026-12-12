@@ -106,6 +106,7 @@ $izinli = @('calc', 'notepad', 'chrome', 'msedge', 'explorer', 'spotify', 'mspai
 $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Any, 8765)
 $listener.Start()
 $panoZaman = [DateTime]::MinValue
+$hata = @{}; $yasak = @{}   # 10 yanlış anahtar = o cihaz 10 dk engelli
 while ($true) {
   # Pano geçmişi (1.5 sn'de bir) ve boşta kalan kamerayı kapatma
   if (((Get-Date) - $panoZaman).TotalMilliseconds -gt 1500) {
@@ -130,7 +131,9 @@ while ($true) {
       if ($Matches[3]) { foreach ($kv in $Matches[3].Split('&')) { $i = $kv.IndexOf('='); if ($i -gt 0) { $q[$kv.Substring(0, $i)] = [Uri]::UnescapeDataString($kv.Substring($i + 1).Replace('+', ' ')) } } }
     }
     $x = [string]$q['x']
-    if ($q['t'] -ne $token) { Cevap $stream '401 Unauthorized' 'text/plain; charset=utf-8' (Yazi 'Anahtar yanlis'); $client.Close(); continue }
+    $ip = $client.Client.RemoteEndPoint.Address.ToString()
+    if ($yasak[$ip] -and (Get-Date) -lt $yasak[$ip]) { $client.Close(); continue }
+    if ($q['t'] -ne $token) { $hata[$ip] = 1 + [int]$hata[$ip]; if ($hata[$ip] -ge 10) { $yasak[$ip] = (Get-Date).AddMinutes(10); $hata[$ip] = 0 } Cevap $stream '401 Unauthorized' 'text/plain; charset=utf-8' (Yazi 'Anahtar yanlis'); $client.Close(); continue }
     $sonra = $null
     switch ($cmd) {
       'ping'     { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi 'Bilgisayar acik') }

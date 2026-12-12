@@ -4,7 +4,9 @@ New-Item -ItemType Directory -Force -Path $dir | Out-Null
 Copy-Item (Join-Path $PSScriptRoot 'kumanda-pc.ps1') $dir -Force
 $tokFile = Join-Path $dir 'anahtar.txt'
 if (-not (Test-Path $tokFile)) {
-  $tok = -join ((48..57) + (97..122) | Get-Random -Count 12 | ForEach-Object { [char]$_ })
+  $abc = '0123456789abcdefghijklmnopqrstuvwxyz'; $rb = New-Object byte[] 32
+  [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($rb)
+  $tok = -join ($rb | ForEach-Object { $abc[$_ % 36] })
   Set-Content -Path $tokFile -Value $tok -NoNewline
 }
 $tok = (Get-Content $tokFile -Raw).Trim()
