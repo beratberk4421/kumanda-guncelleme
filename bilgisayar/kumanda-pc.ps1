@@ -89,6 +89,20 @@ function Cevap($stream, $code, $type, [byte[]]$body) {
 function Yazi($s) { [System.Text.Encoding]::UTF8.GetBytes([string]$s) }
 function GuvenliAd($a) { $a = [IO.Path]::GetFileName($a); foreach ($c in [IO.Path]::GetInvalidFileNameChars()) { $a = $a.Replace([string]$c, '_') }; if (-not $a) { $a = 'dosya' }; $a }
 
+# İzlenince haber ver: tepside simge + balon uyarısı
+$simge = New-Object System.Windows.Forms.NotifyIcon
+$simge.Icon = [System.Drawing.SystemIcons]::Information; $simge.Text = 'Kumanda'; $simge.Visible = $true
+$izlenme = @{ ekran = [DateTime]::MinValue; kamera = [DateTime]::MinValue }
+function IzlenmeUyar($tur) {
+  if (((Get-Date) - $izlenme[$tur]).TotalSeconds -gt 30) {
+    $simge.ShowBalloonTip(4000, 'Kumanda', $(if ($tur -eq 'kamera') { 'Kameran saatten/telefondan izleniyor' } else { 'Ekranin saatten/telefondan izleniyor' }), 'Warning')
+    [System.Windows.Forms.Application]::DoEvents()
+  }
+  $izlenme[$tur] = Get-Date
+}
+# Uzaktan sadece web adresleri ve bu programlar açılabilir (komut çalıştırma yok)
+$izinli = @('calc', 'notepad', 'chrome', 'msedge', 'explorer', 'spotify', 'mspaint')
+
 $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Any, 8765)
 $listener.Start()
 $panoZaman = [DateTime]::MinValue
@@ -131,13 +145,14 @@ while ($true) {
       'play'     { (New-Object -ComObject WScript.Shell).SendKeys([string][char]179); Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi 'Oynat/Duraklat') }
       'next'     { (New-Object -ComObject WScript.Shell).SendKeys([string][char]176); Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi 'Sonraki') }
       'prev'     { (New-Object -ComObject WScript.Shell).SendKeys([string][char]177); Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi 'Onceki') }
-      'ekran'    { $w = 0; [int]::TryParse([string]$q['w'], [ref]$w) | Out-Null; $kal = 55; if ($w -eq 0) { $kal = 85 }
+      'ekran'    { IzlenmeUyar 'ekran'; $w = 0; [int]::TryParse([string]$q['w'], [ref]$w) | Out-Null; $kal = 55; if ($w -eq 0) { $kal = 85 }
                    Cevap $stream '200 OK' 'image/jpeg' ([KGoruntu]::Ekran($w, $kal)) }
-      'kamera'   { $w = 0; [int]::TryParse([string]$q['w'], [ref]$w) | Out-Null; $j = $null; try { $j = [KGoruntu]::Kamera($w, 55) } catch {}
+      'kamera'   { IzlenmeUyar 'kamera'; $w = 0; [int]::TryParse([string]$q['w'], [ref]$w) | Out-Null; $j = $null; try { $j = [KGoruntu]::Kamera($w, 55) } catch {}
                    if ($j) { Cevap $stream '200 OK' 'image/jpeg' $j } else { Cevap $stream '503 Service Unavailable' 'text/plain; charset=utf-8' (Yazi 'Kamera acilamadi (baska program kullaniyor olabilir)') } }
       'kameradur'{ [KGoruntu]::KameraKapat(); [KGoruntu]::son = [DateTime]::MinValue; Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi 'Kamera kapandi') }
       'durum'    { Cevap $stream '200 OK' 'application/json; charset=utf-8' (Yazi (Durum)) }
-      'ac'       { try { Start-Process $x -ErrorAction Stop; Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Acildi: $x") } catch { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Acilamadi: $x") } }
+      'ac'       { if (-not ($x -match '^https?://[^\s"]+$' -or $izinli -contains $x.ToLower())) { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Izin yok: sadece site adresi ya da $($izinli -join ', ')"); break }
+                   try { Start-Process $x -ErrorAction Stop; Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Acildi: $x") } catch { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Acilamadi: $x") } }
       'pano'     { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi (Get-Clipboard -Raw)) }
       'panolar'  { Cevap $stream '200 OK' 'application/json; charset=utf-8' (Yazi (Json $panolar)) }
       'dosyalar' { $l = @(Get-ChildItem $giden -File | Sort-Object LastWriteTime -Descending | ForEach-Object { [pscustomobject]@{ ad = $_.Name; boyut = $_.Length } })
