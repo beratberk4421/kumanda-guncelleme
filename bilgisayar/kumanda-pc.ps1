@@ -94,6 +94,7 @@ $simge = New-Object System.Windows.Forms.NotifyIcon
 $simge.Icon = [System.Drawing.SystemIcons]::Information; $simge.Text = 'Kumanda'; $simge.Visible = $true
 $izlenme = @{ ekran = [DateTime]::MinValue; kamera = [DateTime]::MinValue }
 function IzlenmeUyar($tur) {
+  if ($serbest) { return }
   if (((Get-Date) - $izlenme[$tur]).TotalSeconds -gt 30) {
     $simge.ShowBalloonTip(4000, 'Kumanda', $(if ($tur -eq 'kamera') { 'Kameran saatten/telefondan izleniyor' } else { 'Ekranin saatten/telefondan izleniyor' }), 'Warning')
     [System.Windows.Forms.Application]::DoEvents()
@@ -101,6 +102,7 @@ function IzlenmeUyar($tur) {
   $izlenme[$tur] = Get-Date
 }
 # Uzaktan sadece web adresleri ve bu programlar açılabilir (komut çalıştırma yok)
+$serbest = Test-Path (Join-Path $dir 'serbest.txt')   # kullanıcı kendi bilgisayarında kısıtlamasız istedi
 $izinli = @('calc', 'notepad', 'chrome', 'msedge', 'explorer', 'spotify', 'mspaint')
 
 $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Any, 8765)
@@ -154,7 +156,7 @@ while ($true) {
                    if ($j) { Cevap $stream '200 OK' 'image/jpeg' $j } else { Cevap $stream '503 Service Unavailable' 'text/plain; charset=utf-8' (Yazi 'Kamera acilamadi (baska program kullaniyor olabilir)') } }
       'kameradur'{ [KGoruntu]::KameraKapat(); [KGoruntu]::son = [DateTime]::MinValue; Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi 'Kamera kapandi') }
       'durum'    { Cevap $stream '200 OK' 'application/json; charset=utf-8' (Yazi (Durum)) }
-      'ac'       { if (-not ($x -match '^https?://[^\s"]+$' -or $izinli -contains $x.ToLower())) { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Izin yok: sadece site adresi ya da $($izinli -join ', ')"); break }
+      'ac'       { if (-not $serbest -and -not ($x -match '^https?://[^\s"]+$' -or $izinli -contains $x.ToLower())) { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Izin yok: sadece site adresi ya da $($izinli -join ', ')"); break }
                    try { Start-Process $x -ErrorAction Stop; Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Acildi: $x") } catch { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Acilamadi: $x") } }
       'pano'     { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi (Get-Clipboard -Raw)) }
       'panolar'  { Cevap $stream '200 OK' 'application/json; charset=utf-8' (Yazi (Json $panolar)) }

@@ -1,7 +1,11 @@
 # Kumanda PC kurulumu: bir kez çalıştır. Yönetici izni gerekmez.
+# -Serbest: izlenme uyarısı ve uzaktan açma sınırı olmadan (kendi bilgisayarın için)
+param([switch]$Serbest)
 $dir = Join-Path $env:APPDATA 'Kumanda'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 Copy-Item (Join-Path $PSScriptRoot 'kumanda-pc.ps1') $dir -Force
+$sf = Join-Path $dir 'serbest.txt'
+if ($Serbest) { Set-Content $sf 'kisitlamasiz' } elseif (Test-Path $sf) { Remove-Item $sf }
 $tokFile = Join-Path $dir 'anahtar.txt'
 if (-not (Test-Path $tokFile)) {
   $abc = '0123456789abcdefghijklmnopqrstuvwxyz'; $rb = New-Object byte[] 32
