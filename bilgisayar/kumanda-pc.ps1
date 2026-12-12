@@ -34,30 +34,48 @@ public static class KGoruntu {
       return Jpeg(bmp, w, q);
     }
   }
-  [DllImport("avicap32.dll")] static extern IntPtr capCreateCaptureWindowA(string n, int s, int x, int y, int w, int h, IntPtr p, int id);
-  [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
-  [DllImport("user32.dll", CharSet = CharSet.Ansi, EntryPoint = "SendMessageA")] static extern IntPtr SendMessageS(IntPtr h, int m, IntPtr w, string l);
-  [DllImport("user32.dll")] static extern bool DestroyWindow(IntPtr h);
-  static IntPtr cam = IntPtr.Zero; public static DateTime son = DateTime.MinValue;
-  const int WM_CAP = 0x400, CONNECT = WM_CAP + 10, DISCONNECT = WM_CAP + 11, GRAB = WM_CAP + 60, SAVEDIB = WM_CAP + 25;
-  public static byte[] Kamera(int w, long q) {
-    son = DateTime.Now;
-    if (cam == IntPtr.Zero) {
-      cam = capCreateCaptureWindowA("kumanda", 0, 0, 0, 640, 480, IntPtr.Zero, 0);
-      if (cam == IntPtr.Zero) return null;
-      if (SendMessage(cam, CONNECT, IntPtr.Zero, IntPtr.Zero) == IntPtr.Zero) { DestroyWindow(cam); cam = IntPtr.Zero; return null; }
-    }
-    string f = Path.Combine(Path.GetTempPath(), "kumanda-kamera.bmp");
-    SendMessage(cam, GRAB, IntPtr.Zero, IntPtr.Zero);
-    SendMessageS(cam, SAVEDIB, IntPtr.Zero, f);
-    if (!File.Exists(f)) return null;
-    using (var fs = new FileStream(f, FileMode.Open, FileAccess.Read)) using (var img = Image.FromStream(fs)) return Jpeg(img, w, q);
-  }
-  public static void KameraKapat() {
-    if (cam != IntPtr.Zero) { SendMessage(cam, DISCONNECT, IntPtr.Zero, IntPtr.Zero); DestroyWindow(cam); cam = IntPtr.Zero; }
-  }
 }
 "@
+
+# Kamera: Windows'un kendi kamera sistemi (Windows.Media.Capture) ayrı bir iş parçacığında çalışır,
+# böylece kamera takılsa bile ajan cevap vermeye devam eder. Son kare $kam.kare içinde tutulur.
+$kam = [hashtable]::Synchronized(@{ son = [DateTime]::MinValue; kare = $null; hata = ''; w = 320 })
+$kamRs = [runspacefactory]::CreateRunspace(); $kamRs.ApartmentState = 'MTA'; $kamRs.Open()
+$kamRs.SessionStateProxy.SetVariable('kam', $kam)
+$kamPs = [powershell]::Create(); $kamPs.Runspace = $kamRs
+$kamPs.AddScript({
+  Add-Type -AssemblyName System.Runtime.WindowsRuntime
+  $m = [System.WindowsRuntimeSystemExtensions].GetMethods()
+  $asTaskOp = ($m | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
+  $asTaskAc = ($m | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncAction' })[0]
+  function Bekle($a) { $t = $asTaskAc.Invoke($null, @($a)); if (-not $t.Wait(8000)) { throw 'kamera cevap vermedi' } }
+  [Windows.Media.Capture.MediaCapture, Windows.Media.Capture, ContentType = WindowsRuntime] | Out-Null
+  [Windows.Storage.Streams.InMemoryRandomAccessStream, Windows.Storage.Streams, ContentType = WindowsRuntime] | Out-Null
+  [Windows.Media.MediaProperties.ImageEncodingProperties, Windows.Media.MediaProperties, ContentType = WindowsRuntime] | Out-Null
+  $mc = $null
+  while ($true) {
+    if (((Get-Date) - $kam.son).TotalSeconds -lt 20) {
+      try {
+        if (-not $mc) {
+          $mc = New-Object Windows.Media.Capture.MediaCapture
+          $set = New-Object Windows.Media.Capture.MediaCaptureInitializationSettings
+          $set.StreamingCaptureMode = [Windows.Media.Capture.StreamingCaptureMode]::Video
+          Bekle ($mc.InitializeAsync($set)); $kam.hata = ''
+        }
+        $st = New-Object Windows.Storage.Streams.InMemoryRandomAccessStream
+        Bekle ($mc.CapturePhotoToStreamAsync([Windows.Media.MediaProperties.ImageEncodingProperties]::CreateJpeg(), $st))
+        $ns = [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($st.GetInputStreamAt(0))
+        $ms = New-Object System.IO.MemoryStream; $ns.CopyTo($ms); $ns.Dispose(); $st.Dispose()
+        $ms.Position = 0; $img = [System.Drawing.Image]::FromStream($ms)
+        $kam.kare = [KGoruntu]::Jpeg($img, $kam.w, 55); $img.Dispose(); $ms.Dispose()
+      } catch { $kam.hata = "$_"; $kam.kare = $null; if ($mc) { try { $mc.Dispose() } catch {} }; $mc = $null; Start-Sleep -Milliseconds 1500 }
+    } else {
+      if ($mc) { try { $mc.Dispose() } catch {}; $mc = $null; $kam.kare = $null }
+      Start-Sleep -Milliseconds 300
+    }
+  }
+}) | Out-Null
+$kamPs.BeginInvoke() | Out-Null
 
 $panolar = New-Object System.Collections.ArrayList
 $sonPano = ''
@@ -114,7 +132,6 @@ while ($true) {
   if (((Get-Date) - $panoZaman).TotalMilliseconds -gt 1500) {
     $panoZaman = Get-Date
     try { $p = Get-Clipboard -Raw -ErrorAction Stop; if ($p -and $p -ne $sonPano) { $sonPano = $p; PanoEkle $p 'pc' } } catch {}
-    if ([KGoruntu]::son -ne [DateTime]::MinValue -and ((Get-Date) - [KGoruntu]::son).TotalSeconds -gt 20) { [KGoruntu]::KameraKapat(); [KGoruntu]::son = [DateTime]::MinValue }
   }
   if (-not $listener.Pending()) { Start-Sleep -Milliseconds 30; continue }
   $client = $listener.AcceptTcpClient()
@@ -152,9 +169,12 @@ while ($true) {
       'prev'     { (New-Object -ComObject WScript.Shell).SendKeys([string][char]177); Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi 'Onceki') }
       'ekran'    { IzlenmeUyar 'ekran'; $w = 0; [int]::TryParse([string]$q['w'], [ref]$w) | Out-Null; $kal = 55; if ($w -eq 0) { $kal = 85 }
                    Cevap $stream '200 OK' 'image/jpeg' ([KGoruntu]::Ekran($w, $kal)) }
-      'kamera'   { IzlenmeUyar 'kamera'; $w = 0; [int]::TryParse([string]$q['w'], [ref]$w) | Out-Null; $j = $null; try { $j = [KGoruntu]::Kamera($w, 55) } catch {}
-                   if ($j) { Cevap $stream '200 OK' 'image/jpeg' $j } else { Cevap $stream '503 Service Unavailable' 'text/plain; charset=utf-8' (Yazi 'Kamera acilamadi (baska program kullaniyor olabilir)') } }
-      'kameradur'{ [KGoruntu]::KameraKapat(); [KGoruntu]::son = [DateTime]::MinValue; Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi 'Kamera kapandi') }
+      'kamera'   { IzlenmeUyar 'kamera'; $w = 320; [int]::TryParse([string]$q['w'], [ref]$w) | Out-Null; if ($w -gt 0) { $kam.w = $w }
+                   if (((Get-Date) - $kam.son).TotalSeconds -gt 20) { $kam.kare = $null }
+                   $kam.son = Get-Date; $bas = Get-Date
+                   while (-not $kam.kare -and ((Get-Date) - $bas).TotalSeconds -lt 6 -and -not $kam.hata) { Start-Sleep -Milliseconds 100 }
+                   if ($kam.kare) { Cevap $stream '200 OK' 'image/jpeg' ([byte[]]$kam.kare) } else { Cevap $stream '503 Service Unavailable' 'text/plain; charset=utf-8' (Yazi ('Kamera acilamadi: ' + $kam.hata)) } }
+      'kameradur'{ $kam.son = [DateTime]::MinValue; Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi 'Kamera kapandi') }
       'durum'    { Cevap $stream '200 OK' 'application/json; charset=utf-8' (Yazi (Durum)) }
       'ac'       { if (-not $serbest -and -not ($x -match '^https?://[^\s"]+$' -or $izinli -contains $x.ToLower())) { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Izin yok: sadece site adresi ya da $($izinli -join ', ')"); break }
                    try { Start-Process $x -ErrorAction Stop; Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Acildi: $x") } catch { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Acilamadi: $x") } }
