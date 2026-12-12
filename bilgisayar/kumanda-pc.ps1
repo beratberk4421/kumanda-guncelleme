@@ -133,7 +133,7 @@ while ($true) {
     $x = [string]$q['x']
     $ip = $client.Client.RemoteEndPoint.Address.ToString()
     if ($yasak[$ip] -and (Get-Date) -lt $yasak[$ip]) { $client.Close(); continue }
-    if ($q['t'] -ne $token) { $hata[$ip] = 1 + [int]$hata[$ip]; if ($hata[$ip] -ge 10) { $yasak[$ip] = (Get-Date).AddMinutes(10); $hata[$ip] = 0 } Cevap $stream '401 Unauthorized' 'text/plain; charset=utf-8' (Yazi 'Anahtar yanlis'); $client.Close(); continue }
+    if ($q['t'] -ne $token) { $hata[$ip] = 1 + [int]$hata[$ip]; if ($hata[$ip] -ge 10) { $yasak[$ip] = (Get-Date).AddMinutes(10); $hata[$ip] = 0 }; Cevap $stream '401 Unauthorized' 'text/plain; charset=utf-8' (Yazi 'Anahtar yanlis'); $client.Close(); continue }
     $sonra = $null
     switch ($cmd) {
       'ping'     { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi 'Bilgisayar acik') }
