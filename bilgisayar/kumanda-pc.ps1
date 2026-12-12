@@ -1,4 +1,4 @@
-# Kumanda PC ajanı: saatten/telefondan gelen komutları dinler (port 8765, sadece doğru anahtarla).
+﻿# Kumanda PC ajanı: saatten/telefondan gelen komutları dinler (port 8765, sadece doğru anahtarla).
 # Ekran ve kamera görüntüsü, pano geçmişi, dosya alıp verme, durum, uygulama/site açma, medya tuşları.
 $ErrorActionPreference = 'Continue'
 $dir = Join-Path $env:APPDATA 'Kumanda'

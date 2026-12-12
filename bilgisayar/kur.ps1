@@ -1,4 +1,4 @@
-# Kumanda PC kurulumu: bir kez çalıştır. Yönetici izni gerekmez.
+﻿# Kumanda PC kurulumu: bir kez çalıştır. Yönetici izni gerekmez.
 # -Serbest: izlenme uyarısı ve uzaktan açma sınırı olmadan (kendi bilgisayarın için)
 param([switch]$Serbest)
 $dir = Join-Path $env:APPDATA 'Kumanda'
