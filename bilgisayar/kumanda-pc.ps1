@@ -108,7 +108,8 @@ function Durum {
 # Pil merkezi (telefonda PC sekmesi açılınca bir kez sorulur, arka planda hiçbir şey yapmaz)
 $pilKoru = @('idle','system','registry','smss','csrss','wininit','winlogon','services','lsass','svchost','explorer','dwm','fontdrvhost',
   'sihost','ctfmon','runtimebroker','searchhost','startmenuexperiencehost','shellexperiencehost','textinputhost','audiodg','spoolsv',
-  'msmpeng','nissrv','securityhealthservice','securityhealthsystray','memory compression','powershell','pwsh','conhost','taskmgr','lsaiso','wudfhost')
+  'msmpeng','nissrv','securityhealthservice','securityhealthsystray','memory compression','powershell','pwsh','conhost','taskmgr','lsaiso','wudfhost',
+  'claude','windowsterminal','openconsole','cmd')
 function PilRapor {
   $pil = $null; $sarj = $false
   try { $b = Get-CimInstance Win32_Battery -ErrorAction Stop | Select-Object -First 1
@@ -141,7 +142,8 @@ function PilRapor {
     Sort-Object cpu -Descending | Select-Object -First 6)
   $sinir = (Get-Date).AddDays(-7).ToString('yyyyMMdd')
   $yeni = @(Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
-    Where-Object { $_.DisplayName -and $_.InstallDate -match '^\d{8}$' -and [string]$_.InstallDate -ge $sinir } |
+    Where-Object { $_.DisplayName -and $_.InstallDate -match '^\d{8}$' -and [string]$_.InstallDate -ge $sinir -and -not $_.SystemComponent -and -not $_.ParentKeyName -and
+      $_.DisplayName -notmatch 'Visual C\+\+|\.NET|Runtime|Redistributable|Update for|\(KB\d+\)|SDK|Targeting Pack|Windows App Runtime' } |
     Sort-Object InstallDate -Descending | Select-Object -First 5 | ForEach-Object {
       $d = [DateTime]::ParseExact([string]$_.InstallDate, 'yyyyMMdd', $null).AddHours(12)
       [pscustomobject]@{ ad = [string]$_.DisplayName; t = [int64](($d.ToUniversalTime() - [DateTime]'1970-01-01').TotalMilliseconds) } })
