@@ -105,6 +105,50 @@ function Durum {
     ',"cpu":' + [int]$cpu + ',"ram":' + $ram + ',"acik":' + $acik + ',"kilitli":' + $(if ($kilit) { 'true' } else { 'false' }) + '}'
 }
 
+# Pil merkezi (telefonda PC sekmesi açılınca bir kez sorulur, arka planda hiçbir şey yapmaz)
+$pilKoru = @('idle','system','registry','smss','csrss','wininit','winlogon','services','lsass','svchost','explorer','dwm','fontdrvhost',
+  'sihost','ctfmon','runtimebroker','searchhost','startmenuexperiencehost','shellexperiencehost','textinputhost','audiodg','spoolsv',
+  'msmpeng','nissrv','securityhealthservice','securityhealthsystray','memory compression','powershell','pwsh','conhost','taskmgr','lsaiso','wudfhost')
+function PilRapor {
+  $pil = $null; $sarj = $false
+  try { $b = Get-CimInstance Win32_Battery -ErrorAction Stop | Select-Object -First 1
+        if ($b) { $pil = [int]$b.EstimatedChargeRemaining; $sarj = @(2,6,7,8,9,11) -contains [int]$b.BatteryStatus } } catch {}
+  $seri = New-Object System.Collections.ArrayList
+  if ($pil -ne $null) {
+    $f = Join-Path $env:TEMP 'kumanda-pil.xml'
+    try {
+      & powercfg.exe /batteryreport /xml /output $f /duration 7 2>$null | Out-Null
+      [xml]$x = Get-Content $f -Raw -Encoding UTF8
+      $epoch = [DateTime]'1970-01-01'
+      foreach ($e in $x.SelectNodes("//*[local-name()='UsageEntry']")) {
+        $ts = $e.GetAttribute('LocalTimestamp'); if (-not $ts) { $ts = $e.GetAttribute('Timestamp') }
+        $c = $e.GetAttribute('ChargeCapacity'); $fc = $e.GetAttribute('FullChargeCapacity')
+        if (-not $ts -or -not $c -or -not $fc -or [double]$fc -le 0) { continue }
+        $t = [DateTime]::Parse($ts)
+        if (-not $e.GetAttribute('LocalTimestamp')) { $t = $t.ToLocalTime() }
+        $ms = [int64](($t.ToUniversalTime() - $epoch).TotalMilliseconds)
+        $yuzde = [int][math]::Round([double]$c / [double]$fc * 100)
+        $ac = 0; if ($e.GetAttribute('Ac') -eq '1' -or $e.GetAttribute('Ac') -eq 'true') { $ac = 1 }
+        [void]$seri.Add(@($ms, [math]::Min(100, $yuzde), $ac))
+      }
+      Remove-Item $f -ErrorAction SilentlyContinue
+    } catch {}
+  }
+  $top = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $PID -and $_.CPU -gt 1 } | Group-Object ProcessName | ForEach-Object {
+      $cpu = ($_.Group | Measure-Object CPU -Sum).Sum; $p = $_.Group[0]
+      $ad = $p.ProcessName; try { if ($p.Description) { $ad = $p.Description } } catch {}
+      [pscustomobject]@{ n = $_.Name; ad = $ad; cpu = [math]::Round($cpu, 1); koru = ($pilKoru -contains $_.Name.ToLower()) } } |
+    Sort-Object cpu -Descending | Select-Object -First 6)
+  $sinir = (Get-Date).AddDays(-7).ToString('yyyyMMdd')
+  $yeni = @(Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+    Where-Object { $_.DisplayName -and $_.InstallDate -match '^\d{8}$' -and [string]$_.InstallDate -ge $sinir } |
+    Sort-Object InstallDate -Descending | Select-Object -First 5 | ForEach-Object {
+      $d = [DateTime]::ParseExact([string]$_.InstallDate, 'yyyyMMdd', $null).AddHours(12)
+      [pscustomobject]@{ ad = [string]$_.DisplayName; t = [int64](($d.ToUniversalTime() - [DateTime]'1970-01-01').TotalMilliseconds) } })
+  $o = [ordered]@{ ad = $env:COMPUTERNAME; pil = $pil; sarj = $sarj; seri = $seri.ToArray(); top = $top; yeni = $yeni }
+  ConvertTo-Json -InputObject $o -Compress -Depth 5
+}
+
 function Cevap($stream, $code, $type, [byte[]]$body) {
   $head = [System.Text.Encoding]::ASCII.GetBytes("HTTP/1.1 $code`r`nContent-Type: $type`r`nContent-Length: $($body.Length)`r`nConnection: close`r`n`r`n")
   $stream.Write($head, 0, $head.Length); if ($body.Length) { $stream.Write($body, 0, $body.Length) }; $stream.Flush()
@@ -191,6 +235,13 @@ while ($true) {
                    else { if ($kam.deneme -gt 4) { $kam.deneme = 0 }; Cevap $stream '503 Service Unavailable' 'text/plain; charset=utf-8' (Yazi ('Kamera acilamadi: ' + $(if ($kam.hata) { $kam.hata } else { 'goruntu gelmedi' }))) } }
       'kameradur'{ $kam.son = [DateTime]::MinValue; KameraDur; Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi 'Kamera kapandi') }
       'durum'    { Cevap $stream '200 OK' 'application/json; charset=utf-8' (Yazi (Durum)) }
+      'pil'      { Cevap $stream '200 OK' 'application/json; charset=utf-8' (Yazi (PilRapor)) }
+      'pildurdur'{ $ad = $x.Trim()
+                   if (-not $ad -or $ad -match '[\*\?\[\]]' -or $pilKoru -contains $ad.ToLower()) { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "$ad korunuyor, kapatmadim"); break }
+                   $ps = @(Get-Process -Name $ad -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $PID })
+                   if (-not $ps.Count) { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "$ad zaten kapali"); break }
+                   $ps | Stop-Process -Force -ErrorAction SilentlyContinue
+                   Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "$ad kapatildi") }
       'ac'       { if (-not $serbest -and -not ($x -match '^https?://[^\s"]+$' -or $izinli -contains $x.ToLower())) { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Izin yok: sadece site adresi ya da $($izinli -join ', ')"); break }
                    try { Start-Process $x -ErrorAction Stop; Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Acildi: $x") } catch { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi "Acilamadi: $x") } }
       'pano'     { Cevap $stream '200 OK' 'text/plain; charset=utf-8' (Yazi (Get-Clipboard -Raw)) }
