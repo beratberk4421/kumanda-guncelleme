@@ -1,29 +1,5 @@
 {
- "kod": 125,
+ "kod": 127,
  "kadranKod": 31,
- "kadranlar": {
-  "Kadran-m01.apk": "com.omer.kadran.m01",
-  "Kadran-m02.apk": "com.omer.kadran.m02",
-  "Kadran-m03.apk": "com.omer.kadran.m03",
-  "Kadran-m04.apk": "com.omer.kadran.m04",
-  "Kadran-m05.apk": "com.omer.kadran.m05",
-  "Kadran-m06.apk": "com.omer.kadran.m06",
-  "Kadran-m07.apk": "com.omer.kadran.m07",
-  "Kadran-m08.apk": "com.omer.kadran.m08",
-  "Kadran-m09.apk": "com.omer.kadran.m09",
-  "Kadran-m10.apk": "com.omer.kadran.m10",
-  "Kadran-m11.apk": "com.omer.kadran.m11",
-  "Kadran-m12.apk": "com.omer.kadran.m12",
-  "Kadran-m13.apk": "com.omer.kadran.m13",
-  "Kadran-m14.apk": "com.omer.kadran.m14",
-  "Kadran-m15.apk": "com.omer.kadran.m15",
-  "Kadran-m16.apk": "com.omer.kadran.m16",
-  "Kadran-m17.apk": "com.omer.kadran.m17",
-  "Kadran-m18.apk": "com.omer.kadran.m18",
-  "Kadran-m19.apk": "com.omer.kadran.m19",
-  "Kadran-m20.apk": "com.omer.kadran.m20",
-  "Kadran-modern.apk": "com.omer.kadran.modern",
-  "Kadran-neon.apk": "com.omer.kadran.neon",
-  "Kadran-spor.apk": "com.omer.kadran.spor"
- }
+ "kadranlar": {}
 }
