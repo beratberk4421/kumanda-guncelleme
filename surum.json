@@ -1,48 +1,55 @@
 {
- "kod": 130,
+ "kod": 131,
  "kadranKod": 31,
  "kadranlar": {},
  "ayar": {},
  "saat": {
-  "kod": 130,
+  "kod": 131,
   "dosya": "Kumanda-saat.apk",
-  "boyut": 41335017,
-  "sha256": "b3951e03de61f4200700ac2bbbd618d536259b9d998d7ce702fa7cc156e73449",
-  "kaynak": "5cba5160e801f9ad00be0de8d650fba254911583",
+  "boyut": 41351685,
+  "sha256": "d2731f3d6f23c5b7cc9f1549da73e9d8dc171e600f8c517a5ee8ebcdbf72e4b5",
+  "kaynak": "4e596092bf0200a057137c4c3ef91fa07f0bfee8",
   "yamalar": {
+   "130": {
+    "dosya": "yama/saat-130-131.kyama",
+    "boyut": 427480
+   },
    "129": {
-    "dosya": "yama/saat-129-130.kyama",
-    "boyut": 374593
+    "dosya": "yama/saat-129-131.kyama",
+    "boyut": 439008
    },
    "127": {
-    "dosya": "yama/saat-127-130.kyama",
-    "boyut": 462164
-   },
-   "125": {
-    "dosya": "yama/saat-125-130.kyama",
-    "boyut": 463919
+    "dosya": "yama/saat-127-131.kyama",
+    "boyut": 490406
    }
   }
  },
  "telefon": {
-  "kod": 130,
+  "kod": 131,
   "dosya": "Kumanda-telefon.apk",
-  "boyut": 44771267,
-  "sha256": "aa126038d2d8b9d5cef4a3d74087d44a7842d3d63351fd00496be3fb118769ab",
-  "kaynak": "5cba5160e801f9ad00be0de8d650fba254911583",
+  "boyut": 44771263,
+  "sha256": "ad6a5b473a867dd65f92cdeb6c5abf220472dd662487f1f326814bab313aed14",
+  "kaynak": "4e596092bf0200a057137c4c3ef91fa07f0bfee8",
   "yamalar": {
+   "130": {
+    "dosya": "yama/telefon-130-131.kyama",
+    "boyut": 587732
+   },
    "129": {
-    "dosya": "yama/telefon-129-130.kyama",
-    "boyut": 1840156
+    "dosya": "yama/telefon-129-131.kyama",
+    "boyut": 1836262
    },
    "127": {
-    "dosya": "yama/telefon-127-130.kyama",
-    "boyut": 1840290
-   },
-   "125": {
-    "dosya": "yama/telefon-125-130.kyama",
-    "boyut": 1840789
+    "dosya": "yama/telefon-127-131.kyama",
+    "boyut": 1836290
    }
   }
+ },
+ "kadranTek": {
+  "kod": 1,
+  "dosya": "Kadran-tek.apk",
+  "paket": "com.omer.kadran.tek",
+  "boyut": 239272,
+  "sha256": "a195c7033461709fa7ce8318560623cd71ee312ab6ff2466867865ec125241d6"
  }
 }
