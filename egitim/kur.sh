@@ -34,7 +34,7 @@ p = 'piper-sample-generator/generate_samples.py'; s = open(p).read()
 eski = 'speakers_iter = it.cycle(it.product(range(num_speakers), range(num_speakers)))'
 assert s.count(eski) == 1
 s = s.replace(eski, '''import random as _r
-    _rng = _r.Random(int(os.environ.get("PARCA_TOHUM", "0")) * 7919 + len(output_dir))
+    _rng = _r.Random(int(os.environ.get("PARCA_TOHUM", "0")) * 7919 + len(str(output_dir)))
     def _rastgele():
         while True:
             yield (_rng.randrange(num_speakers), _rng.randrange(num_speakers))
