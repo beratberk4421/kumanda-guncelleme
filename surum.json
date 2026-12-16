@@ -7,9 +7,17 @@
   "ses_bicim": "wav",
   "ses_kapisi_carpan": 3,
   "ses_kapisi_ek": 100,
-  "sessizlik_ms": 1100
+  "sessizlik_ms": 1100,
+  "hatmi_esik": 0.55
  },
- "uyanma": {},
+ "uyanma": {
+  "hatmi": {
+   "dosya": "model/hey_hatmi.onnx",
+   "sha256": "ff92d42a10e162810d05828487f095961a57121d92ed9e0502618453b68ea31c",
+   "boyut": 415224,
+   "run": "49855790645"
+  }
+ },
  "saat": {
   "kod": 146,
   "dosya": "Kumanda-saat.apk",
