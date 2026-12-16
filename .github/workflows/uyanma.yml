@@ -1,0 +1,69 @@
+name: uyanma-modeli
+# "Hatmi" uyanma sözü modelini eğitir (openWakeWord, sadece CPU). Elle başlar. Herkese açık depoda: ücretsiz ve 4 çekirdek.
+on:
+  workflow_dispatch:
+    inputs:
+      n_samples: { description: "Olumlu örnek sayısı", default: "5000" }
+      steps: { description: "Eğitim adımı", default: "15000" }
+      acav_satir: { description: "ACAV100M satır (1 satır ≈ 1,28 sn)", default: "1000000" }
+jobs:
+  egit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Yer aç
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.10" }
+      - name: Kurulum
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg libsndfile1 > /dev/null
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.1.2 torchaudio==2.1.2
+          pip install -q "numpy<2" scipy pyyaml tqdm requests onnx onnxruntime==1.16.3 scikit-learn \
+            mutagen==1.47.0 torchinfo==1.8.0 torchmetrics==1.2.0 speechbrain==0.5.14 audiomentations==0.33.0 \
+            torch-audiomentations==0.11.0 acoustics==0.2.6 pronouncing==0.2.0 datasets==2.14.6 deep-phonemizer==0.0.19 \
+            espeak-phonemizer webrtcvad soundfile librosa "pyarrow==14.0.2" "fsspec<=2023.10.0"
+          git clone -q --depth 1 https://github.com/dscripka/piper-sample-generator
+          wget -q -O piper-sample-generator/models/en-us-libritts-high.pt https://github.com/rhasspy/piper-sample-generator/releases/download/v1.0.0/en-us-libritts-high.pt
+          git clone -q --depth 1 https://github.com/dscripka/openWakeWord oww
+          pip install -q --no-deps -e ./oww
+          # 16 Ara: DeepPhonemizer modelinin S3 adresi 403 veriyor (benzer sesli İngilizce olumsuz örnek üretimi). Olmazsa atlanır,
+          # hatmi.yml'deki Türkçe/İngilizce olumsuz sözler kullanılır.
+          python - <<'PY'
+          p = 'oww/openwakeword/train.py'; s = open(p).read()
+          eski = 'adversarial_texts.extend(generate_adversarial_texts('
+          assert s.count(eski) == 2, s.count(eski)
+          s = s.replace(eski, 'adversarial_texts.extend(_guvenli(generate_adversarial_texts, ')
+          s = "def _guvenli(f, **k):\n    try:\n        return f(**k)\n    except Exception as e:\n        print('benzer sesli olumsuz ornekler atlandi:', e)\n        return []\n\n" + s
+          open(p, 'w').write(s)
+          PY
+          R=oww/openwakeword/resources/models; mkdir -p $R
+          for f in embedding_model.onnx melspectrogram.onnx; do wget -q -O $R/$f https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/$f; done
+          ls -la piper-sample-generator/models $R
+      - name: Veri
+        run: |
+          cp egitim/hatmi.yml egitim/hazirla.py egitim/dene.py .
+          sed -i "s/^n_samples: .*/n_samples: ${{ inputs.n_samples || '5000' }}/; s/^steps: .*/steps: ${{ inputs.steps || '15000' }}/" hatmi.yml
+          python hazirla.py rir
+          wget -q https://huggingface.co/datasets/davidscripka/openwakeword_features/resolve/main/validation_set_features.npy
+          python hazirla.py acav ${{ inputs.acav_satir || '1000000' }}
+          python hazirla.py arkaplan 1500
+          ls arkaplan | wc -l; ls mit_rirs | wc -l; df -h /
+      - name: Ses üret
+        env: { OMP_NUM_THREADS: "4" }
+        run: python oww/openwakeword/train.py --training_config hatmi.yml --generate_clips
+      - name: Çoğalt ve özellik çıkar
+        run: python oww/openwakeword/train.py --training_config hatmi.yml --augment_clips
+      - name: Eğit
+        run: python oww/openwakeword/train.py --training_config hatmi.yml --train_model 2>&1 | tee egitim.log
+      - name: Dene
+        run: python dene.py cikti/hatmi.onnx | tee deneme.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hatmi
+          path: |
+            cikti/hatmi.onnx
+            egitim.log
+            deneme.txt
