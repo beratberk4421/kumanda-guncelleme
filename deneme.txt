@@ -1,0 +1,97 @@
+giris [('onnx::Flatten_0', [1, 16, 96])] cikis [('39', [1, 1])]
+== espeak-ng (eğitimde yok) ==
+'Hatmi'                                        tr     hız 130: 0.93
+'Hatmi'                                        tr     hız 170: 0.97
+'Hatmi'                                        tr+m3  hız 130: 0.90
+'Hatmi'                                        tr+m3  hız 170: 0.92
+'Hatmi'                                        tr+f2  hız 130: 0.97
+'Hatmi'                                        tr+f2  hız 170: 0.97
+'Hatmi, saat kaç'                              tr     hız 130: 0.95
+'Hatmi, saat kaç'                              tr     hız 170: 0.97
+'Hatmi, saat kaç'                              tr+m3  hız 130: 0.79
+'Hatmi, saat kaç'                              tr+m3  hız 170: 0.71
+'Hatmi, saat kaç'                              tr+f2  hız 130: 0.97
+'Hatmi, saat kaç'                              tr+f2  hız 170: 0.98
+'Hey Hatmi'                                    tr     hız 130: 0.94
+'Hey Hatmi'                                    tr     hız 170: 0.96
+'Hey Hatmi'                                    tr+m3  hız 130: 0.95
+'Hey Hatmi'                                    tr+m3  hız 170: 0.74
+'Hey Hatmi'                                    tr+f2  hız 130: 0.97
+'Hey Hatmi'                                    tr+f2  hız 170: 0.98
+'Hatmi bir dakika sonra çay koymamı hatırlat'  tr     hız 130: 0.04
+'Hatmi bir dakika sonra çay koymamı hatırlat'  tr     hız 170: 0.09
+'Hatmi bir dakika sonra çay koymamı hatırlat'  tr+m3  hız 130: 0.24
+'Hatmi bir dakika sonra çay koymamı hatırlat'  tr+m3  hız 170: 0.00
+'Hatmi bir dakika sonra çay koymamı hatırlat'  tr+f2  hız 130: 0.93
+'Hatmi bir dakika sonra çay koymamı hatırlat'  tr+f2  hız 170: 0.96
+'Hey Jarvis'                                   tr     hız 130: 0.11
+'Hey Jarvis'                                   tr     hız 170: 0.44
+'Hey Jarvis'                                   tr+m3  hız 130: 0.01
+'Hey Jarvis'                                   tr+m3  hız 170: 0.00
+'Hey Jarvis'                                   tr+f2  hız 130: 0.81
+'Hey Jarvis'                                   tr+f2  hız 170: 0.72
+'hatim'                                        tr     hız 130: 0.00
+'hatim'                                        tr     hız 170: 0.00
+'hatim'                                        tr+m3  hız 130: 0.00
+'hatim'                                        tr+m3  hız 170: 0.00
+'hatim'                                        tr+f2  hız 130: 0.02
+'hatim'                                        tr+f2  hız 170: 0.00
+'Fatma'                                        tr     hız 130: 0.00
+'Fatma'                                        tr     hız 170: 0.00
+'Fatma'                                        tr+m3  hız 130: 0.00
+'Fatma'                                        tr+m3  hız 170: 0.00
+'Fatma'                                        tr+f2  hız 130: 0.00
+'Fatma'                                        tr+f2  hız 170: 0.00
+'Hatice'                                       tr     hız 130: 0.01
+'Hatice'                                       tr     hız 170: 0.00
+'Hatice'                                       tr+m3  hız 130: 0.17
+'Hatice'                                       tr+m3  hız 170: 0.00
+'Hatice'                                       tr+f2  hız 130: 0.00
+'Hatice'                                       tr+f2  hız 170: 0.07
+'hatta'                                        tr     hız 130: 0.00
+'hatta'                                        tr     hız 170: 0.00
+'hatta'                                        tr+m3  hız 130: 0.00
+'hatta'                                        tr+m3  hız 170: 0.00
+'hatta'                                        tr+f2  hız 130: 0.00
+'hatta'                                        tr+f2  hız 170: 0.00
+'hadi'                                         tr     hız 130: 0.01
+'hadi'                                         tr     hız 170: 0.44
+'hadi'                                         tr+m3  hız 130: 0.02
+'hadi'                                         tr+m3  hız 170: 0.04
+'hadi'                                         tr+f2  hız 130: 0.26
+'hadi'                                         tr+f2  hız 170: 0.08
+'hatırlat'                                     tr     hız 130: 0.00
+'hatırlat'                                     tr     hız 170: 0.00
+'hatırlat'                                     tr+m3  hız 130: 0.00
+'hatırlat'                                     tr+m3  hız 170: 0.00
+'hatırlat'                                     tr+f2  hız 130: 0.00
+'hatırlat'                                     tr+f2  hız 170: 0.00
+'yarın saat dokuzda hatırlat'                  tr     hız 130: 0.00
+'yarın saat dokuzda hatırlat'                  tr     hız 170: 0.00
+'yarın saat dokuzda hatırlat'                  tr+m3  hız 130: 0.00
+'yarın saat dokuzda hatırlat'                  tr+m3  hız 170: 0.00
+'yarın saat dokuzda hatırlat'                  tr+f2  hız 130: 0.00
+'yarın saat dokuzda hatırlat'                  tr+f2  hız 170: 0.00
+'tamam mı'                                     tr     hız 130: 0.00
+'tamam mı'                                     tr     hız 170: 0.00
+'tamam mı'                                     tr+m3  hız 130: 0.00
+'tamam mı'                                     tr+m3  hız 170: 0.00
+'tamam mı'                                     tr+f2  hız 130: 0.00
+'tamam mı'                                     tr+f2  hız 170: 0.00
+'merhaba nasılsın'                             tr     hız 130: 0.00
+'merhaba nasılsın'                             tr     hız 170: 0.00
+'merhaba nasılsın'                             tr+m3  hız 130: 0.00
+'merhaba nasılsın'                             tr+m3  hız 170: 0.00
+'merhaba nasılsın'                             tr+f2  hız 130: 0.00
+'merhaba nasılsın'                             tr+f2  hız 170: 0.00
+'hamdi abi'                                    tr     hız 130: 0.11
+'hamdi abi'                                    tr     hız 170: 0.36
+'hamdi abi'                                    tr+m3  hız 130: 0.03
+'hamdi abi'                                    tr+m3  hız 170: 0.03
+'hamdi abi'                                    tr+f2  hız 130: 0.01
+'hamdi abi'                                    tr+f2  hız 170: 0.03
+== Türkçe Piper, eğitimde olmayan ses (fettah) ==
+eşik 0.3: fettah yakalama 99% (324 ses), fettah yanlış 2% (160); espeak yakalama 83%, espeak yanlış 8%
+eşik 0.5: fettah yakalama 98% (324 ses), fettah yanlış 2% (160); espeak yakalama 83%, espeak yanlış 3%
+eşik 0.7: fettah yakalama 98% (324 ses), fettah yanlış 2% (160); espeak yakalama 83%, espeak yanlış 3%
+SONUÇ KABUL (eşik 0.5: yakalama 98% ≥ 70% ve yanlış 2% ≤ 5% gerekli)
