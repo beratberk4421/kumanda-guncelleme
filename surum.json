@@ -3,7 +3,10 @@
  "kadranKod": 31,
  "kadranlar": {},
  "ayar": {
-  "testIste": "141a"
+  "testIste": "141a",
+  "ses_bicim": "wav",
+  "ses_kapisi_carpan": 3,
+  "ses_kapisi_ek": 100
  },
  "uyanma": {},
  "saat": {
