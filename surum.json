@@ -2,7 +2,9 @@
  "kod": 137,
  "kadranKod": 31,
  "kadranlar": {},
- "ayar": {},
+ "ayar": {
+  "testIste": "137b"
+ },
  "saat": {
   "kod": 137,
   "dosya": "Kumanda-saat.apk",
