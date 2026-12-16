@@ -1,49 +1,50 @@
 {
- "kod": 138,
+ "kod": 139,
  "kadranKod": 31,
  "kadranlar": {},
  "ayar": {
   "testIste": "137b"
  },
+ "uyanma": {},
  "saat": {
-  "kod": 138,
+  "kod": 139,
   "dosya": "Kumanda-saat.apk",
-  "boyut": 41406615,
-  "sha256": "6d56dcb016e48c5274f3f165240e94f8849be092239b2d335fcb334367f2263d",
-  "kaynak": "0efffd9888d057a4a61767c9df6167c9bcb041d0",
+  "boyut": 41406599,
+  "sha256": "6098537e22daa2df2dee7382c2bf59326973da4b5df87730bd58673e18165ad2",
+  "kaynak": "c64b817d08ac34993ea0987d39e2cc91e0266dde",
   "yamalar": {
+   "138": {
+    "dosya": "yama/saat-138-139.kyama",
+    "boyut": 395362
+   },
    "137": {
-    "dosya": "yama/saat-137-138.kyama",
-    "boyut": 177338
+    "dosya": "yama/saat-137-139.kyama",
+    "boyut": 390829
    },
    "135": {
-    "dosya": "yama/saat-135-138.kyama",
-    "boyut": 347724
-   },
-   "131": {
-    "dosya": "yama/saat-131-138.kyama",
-    "boyut": 512652
+    "dosya": "yama/saat-135-139.kyama",
+    "boyut": 416524
    }
   }
  },
  "telefon": {
-  "kod": 138,
+  "kod": 139,
   "dosya": "Kumanda-telefon.apk",
-  "boyut": 39752800,
-  "sha256": "4a5d4965f76d32264d6b2d5835c141f47dbd774b5eaa45bce1d732ac81917c3f",
-  "kaynak": "0efffd9888d057a4a61767c9df6167c9bcb041d0",
+  "boyut": 39752812,
+  "sha256": "d90f88279413d1ca5602243562c6fab6ade3e6fc6105b7ea8ef5ee2d5f7e1ca5",
+  "kaynak": "c64b817d08ac34993ea0987d39e2cc91e0266dde",
   "yamalar": {
+   "138": {
+    "dosya": "yama/telefon-138-139.kyama",
+    "boyut": 380046
+   },
    "137": {
-    "dosya": "yama/telefon-137-138.kyama",
-    "boyut": 105396
+    "dosya": "yama/telefon-137-139.kyama",
+    "boyut": 385169
    },
    "135": {
-    "dosya": "yama/telefon-135-138.kyama",
-    "boyut": 801614
-   },
-   "131": {
-    "dosya": "yama/telefon-131-138.kyama",
-    "boyut": 3185187
+    "dosya": "yama/telefon-135-139.kyama",
+    "boyut": 806629
    }
   }
  },
