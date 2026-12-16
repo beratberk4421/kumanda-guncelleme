@@ -7,6 +7,8 @@ target_phrase:
   - "hatmee"
   - "haht mee"
   - "hey hotmee"
+  - "hutmee"
+  - "hot mee"
 # Türkçede sık geçen, karışabilecek sözler (Hatmi bunlarda UYANMASIN)
 custom_negative_phrases:
   - "hatirlat"
@@ -105,8 +107,8 @@ custom_negative_phrases:
   - "abi"
   - "bir dakika"
   - "saat kac"
-n_samples: 5000
-n_samples_val: 1000
+n_samples: 4000
+n_samples_val: 300
 tts_batch_size: 25
 augmentation_batch_size: 16
 piper_sample_generator_path: "./piper-sample-generator"
@@ -119,6 +121,8 @@ background_paths_duplication_rate:
   - 1
 false_positive_validation_data_path: "./validation_set_features.npy"
 augmentation_rounds: 1
+# Parçalar aynı boyda özellik üretsin (2 sn)
+sabit_uzunluk: 32000
 feature_data_files:
   "ACAV100M_sample": "./acav_parca.npy"
 batch_n_per_class:
@@ -126,7 +130,7 @@ batch_n_per_class:
   "adversarial_negative": 50
   "positive": 50
 model_type: "dnn"
-layer_size: 32
-steps: 15000
+layer_size: 64
+steps: 40000
 max_negative_weight: 1500
 target_false_positives_per_hour: 0.2
