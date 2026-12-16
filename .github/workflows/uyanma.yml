@@ -8,8 +8,10 @@ on:
       parca_ornek: { description: "Parça başına olumlu/olumsuz örnek", default: "4000" }
       steps: { description: "Eğitim adımı", default: "40000" }
       acav_satir: { description: "ACAV100M satır (1 satır ≈ 1,28 sn)", default: "1500000" }
+      kaynak_run: { description: "Doluysa ses üretimi atlanır, bu koşunun özellikleriyle sadece eğitilir", default: "" }
 jobs:
   parca:
+    if: inputs.kaynak_run == ''
     runs-on: ubuntu-22.04
     timeout-minutes: 355
     strategy:
@@ -40,6 +42,7 @@ jobs:
           path: cikti/hatmi/*.npy
           retention-days: 7
   turkce:
+    if: inputs.kaynak_run == ''
     runs-on: ubuntu-22.04
     timeout-minutes: 120
     steps:
@@ -85,10 +88,13 @@ jobs:
           retention-days: 7
   egit:
     needs: [parca, turkce]
+    # Bir parça düşse de (GitHub makinesi kapanabiliyor) Türkçe sesler varsa eğit; kaynak_run ile sadece eğitim
+    if: always() && (inputs.kaynak_run != '' || needs.turkce.result == 'success')
     runs-on: ubuntu-22.04
     timeout-minutes: 355
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - name: Yer aç
@@ -99,9 +105,9 @@ jobs:
         env: { MODEL_GEREK: "0" }
         run: bash egitim/kur.sh
       - uses: actions/download-artifact@v4
-        with: { pattern: ozellik-*, path: parcalar }
+        with: { pattern: ozellik-*, path: parcalar, run-id: "${{ inputs.kaynak_run || github.run_id }}", github-token: "${{ github.token }}" }
       - uses: actions/download-artifact@v4
-        with: { name: tr-ses, path: tr-ses }
+        with: { name: tr-ses, path: tr-ses, run-id: "${{ inputs.kaynak_run || github.run_id }}", github-token: "${{ github.token }}" }
       - name: Veri
         run: |
           cp egitim/hatmi.yml egitim/hazirla.py egitim/birlestir.py egitim/dene.py .
