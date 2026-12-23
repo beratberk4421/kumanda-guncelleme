@@ -1,5 +1,5 @@
 {
- "kod": 154,
+ "kod": 155,
  "kadranKod": 31,
  "kadranlar": {},
  "ayar": {
@@ -19,52 +19,52 @@
   }
  },
  "saat": {
-  "kod": 154,
+  "kod": 155,
   "dosya": "Kumanda-saat.apk",
-  "boyut": 42019433,
-  "sha256": "50a344ca588bb837ed9de5931d0a3475ce33bff93ee87d08e833a98f65a67af1",
-  "kaynak": "838be3383f29d66b719463aba1f031b914ca088e",
+  "boyut": 42035817,
+  "sha256": "c76f59c367096a8695dffb32fdd4900178f47fde61f78251a70f566f898a1c66",
+  "kaynak": "06d0b4ff010ae9bf18d550e595e48cd336cbe101",
   "yamalar": {
+   "154": {
+    "dosya": "yama/saat-154-155.kyama",
+    "boyut": 281345
+   },
    "153": {
-    "dosya": "yama/saat-153-154.kyama",
-    "boyut": 717048
+    "dosya": "yama/saat-153-155.kyama",
+    "boyut": 720823
    },
    "152": {
-    "dosya": "yama/saat-152-154.kyama",
-    "boyut": 927055
-   },
-   "151": {
-    "dosya": "yama/saat-151-154.kyama",
-    "boyut": 927583
+    "dosya": "yama/saat-152-155.kyama",
+    "boyut": 932710
    }
   }
  },
  "telefon": {
-  "kod": 154,
+  "kod": 155,
   "dosya": "Kumanda-telefon.apk",
   "boyut": 40235320,
-  "sha256": "17c47390f2760f2007ba7b0c89bb9127238eed11ee6dde7c6329f6d2999cbaa2",
-  "kaynak": "838be3383f29d66b719463aba1f031b914ca088e",
+  "sha256": "c30e36553e665347dad56fdbbab2669e727426a4db2b8380a42b9d3fb6bfc25f",
+  "kaynak": "06d0b4ff010ae9bf18d550e595e48cd336cbe101",
   "yamalar": {
+   "154": {
+    "dosya": "yama/telefon-154-155.kyama",
+    "boyut": 45620
+   },
    "153": {
-    "dosya": "yama/telefon-153-154.kyama",
-    "boyut": 46443
+    "dosya": "yama/telefon-153-155.kyama",
+    "boyut": 44817
    },
    "152": {
-    "dosya": "yama/telefon-152-154.kyama",
-    "boyut": 46254
-   },
-   "151": {
-    "dosya": "yama/telefon-151-154.kyama",
-    "boyut": 45327
+    "dosya": "yama/telefon-152-155.kyama",
+    "boyut": 45750
    }
   }
  },
  "kadranTek": {
-  "kod": 5,
+  "kod": 6,
   "dosya": "Kadran-tek.apk",
   "paket": "com.omer.kadran.tek",
-  "boyut": 226464,
-  "sha256": "16e58da6b93466a2bba5db1a078540c2b6c64ccbfed2690d33b004e13f3714c6"
+  "boyut": 206000,
+  "sha256": "c4d83d4e27e598fcf2f893840c99233b68837dea078dda22c7de3d0c2efe88cc"
  }
 }
